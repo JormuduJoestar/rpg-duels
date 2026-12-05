@@ -1,0 +1,24 @@
+{
+  "name": "rpg-duels",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node demo.js",
+    "test": "jest --runInBand --coverage"
+  },
+  "devDependencies": {
+    "jest": "30.5.2"
+  },
+  "jest": {
+    "collectCoverageFrom": [
+      "weapons.js",
+      "players.js",
+      "battle.js"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "lines": 70
+      }
+    }
+  }
+}
