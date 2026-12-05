@@ -70,21 +70,21 @@ class Player {
 
   takeAttack(damage) {
     if (this.isAttackBlocked()) {
-      console.log(this.name + ' блокирует удар. Оружие — ' + this.weapon.name + '.');
+      console.log(this.name + ' блокирует удар.');
       this.weapon.takeDamage(damage);
       this.checkWeapon();
       return;
     }
 
     if (this.dodged()) {
-      console.log(this.name + ' уклоняется от удара.');
+      console.log(this.name + ' уклоняется.');
       return;
     }
 
     this.takeDamage(damage);
     const life = this.life.toFixed(1);
     const magic = this.magic.toFixed(1);
-    console.log(this.name + ' после удара (здоровье ' + life + ', мана ' + magic + ').');
+    console.log(this.name + ' — здоровье ' + life + ', мана ' + magic + '.');
   }
 
   checkWeapon() {
@@ -94,7 +94,7 @@ class Player {
 
     const brokenWeapon = this.weapon.name;
     this.weapon = this.weapon instanceof Knife ? new Arm() : new Knife();
-    console.log(this.name + ' меняет оружие (' + brokenWeapon + ' → ' + this.weapon.name + ').');
+    console.log(this.name + ' меняет оружие: ' + brokenWeapon + ' → ' + this.weapon.name);
   }
 
   tryAttack(enemy) {
@@ -102,21 +102,20 @@ class Player {
     const positionDistance = Math.abs(this.position - enemy.position);
     const samePosition = positionDistance === 0;
 
-    // Удар в упор рассчитывается с расстояния 1, чтобы не делить на ноль.
     const distance = samePosition ? 1 : positionDistance;
 
     if (distance > this.weapon.range) {
-      console.log(this.name + ' пока не достаёт до цели.');
+      console.log(this.name + ' не достаёт до цели.');
       return;
     }
 
-    console.log(this.name + ' атакует. Цель — ' + enemy.name + '.');
+    console.log('Атака: ' + this.name + ' → ' + enemy.name);
     this.weapon.takeDamage(10 * this.getLuck());
     const damage = this.getDamage(distance);
 
     if (samePosition) {
       enemy.position += 1;
-      console.log(enemy.name + ' отлетает на одну позицию вправо.');
+      console.log(enemy.name + ' отлетает вправо.');
     }
 
     enemy.takeAttack(samePosition ? damage * 2 : damage);
@@ -140,7 +139,7 @@ class Player {
     this.move(enemy.position - this.position);
 
     if (this.position !== startPosition) {
-      console.log(this.name + ' перемещается на позицию ' + this.position + '.');
+      console.log(this.name + ' идёт к цели (позиция ' + this.position + ').');
     }
   }
 

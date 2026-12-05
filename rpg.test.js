@@ -50,7 +50,7 @@ describe('Оружие', () => {
     expect(weapon.initDurability).toBe(stats.durability);
   });
 
-  test('пользовательское оружие хранит исходную прочность', () => {
+  test('оружие хранит исходную прочность', () => {
     const weapon = new Weapon('Старый меч', 20, 10, 1);
     weapon.takeDamage(5);
 
@@ -63,7 +63,7 @@ describe('Оружие', () => {
     });
   });
 
-  test('урон меняется ниже 30% прочности, сломанный лук даёт 0', () => {
+  test('износ ослабляет лук, поломка обнуляет его урон', () => {
     const bow = new Bow();
     bow.takeDamage(140);
     expect(bow.durability).toBe(60);
@@ -79,7 +79,7 @@ describe('Оружие', () => {
     expect(bow.isBroken()).toBe(true);
   });
 
-  test('порог секиры считается от её собственной исходной прочности', () => {
+  test('у секиры свой порог износа', () => {
     const axe = new Axe();
     axe.takeDamage(560);
     expect(axe.getDamage()).toBe(27);
@@ -98,7 +98,7 @@ describe('Оружие', () => {
 });
 
 describe('Персонажи', () => {
-  test('базовый игрок хранит имя, позицию и начальные характеристики', () => {
+  test('игрок получает имя, позицию и стартовые характеристики', () => {
     const player = new Player(-2, 'Игрок');
 
     expect(player).toMatchObject({
@@ -135,7 +135,7 @@ describe('Персонажи', () => {
     expect(player.name).toBe('Герой');
   });
 
-  test('удача включает случайную часть и характеристику игрока', () => {
+  test('бросок учитывает удачу игрока', () => {
     const player = new Player(0, 'Герой');
     const random = jest.spyOn(Math, 'random');
     random.mockReturnValueOnce(0).mockReturnValueOnce(0.975);
@@ -144,7 +144,7 @@ describe('Персонажи', () => {
     expect(player.getLuck()).toBeCloseTo(1.075);
   });
 
-  test('базовая сила удара падает с расстоянием и ограничена дальностью', () => {
+  test('удар слабеет с расстоянием и не достаёт за пределы дальности', () => {
     const player = new Player(0, 'Герой');
     player.weapon = new Staff();
     jest.spyOn(player, 'getLuck').mockReturnValue(0.5);
@@ -174,7 +174,7 @@ describe('Персонажи', () => {
     expect(archer.getDamage(4)).toBe(0);
   });
 
-  test('лучник и арбалетчик рассчитывают дальность по текущему оружию', () => {
+  test('дальность арбалетчика зависит от оружия в руках', () => {
     const crossbowman = new Crossbowman(0, 'Арбалетчик');
     jest.spyOn(crossbowman, 'getLuck').mockReturnValue(0.5);
 
@@ -184,7 +184,7 @@ describe('Персонажи', () => {
     expect(crossbowman.getDamage(2)).toBe(0);
   });
 
-  test('воин тратит ману только ниже половины жизни и при удаче выше 0.8', () => {
+  test('воин защищается маной при низком здоровье и удачном броске', () => {
     const warrior = new Warrior(0, 'Воин');
     const roll = jest.spyOn(warrior, 'getLuck').mockReturnValue(0.9);
     warrior.life = 60;
@@ -206,7 +206,7 @@ describe('Персонажи', () => {
     expect(warrior.life).toBe(45);
   });
 
-  test('маг снижает урон вдвое и расходует 12 маны строго выше 50%', () => {
+  test('маг тратит 12 маны и делит урон пополам, пока маны больше половины', () => {
     const mage = new Mage(0, 'Маг');
     mage.magic = 52;
     mage.takeDamage(20);
@@ -219,7 +219,7 @@ describe('Персонажи', () => {
     expect(mage.magic).toBe(50);
   });
 
-  test('гном снижает урон каждого шестого удара при удаче выше 0.5', () => {
+  test('при удачном броске гном ослабляет каждый шестой удар', () => {
     const dwarf = new Dwarf(0, 'Гном');
     const roll = jest.spyOn(dwarf, 'getLuck').mockReturnValue(0.6);
     for (let i = 0; i < 5; i++) {
@@ -237,7 +237,7 @@ describe('Персонажи', () => {
     expect(dwarf.life).toBe(63);
   });
 
-  test('гном защищается маной ниже половины от своих 130 единиц жизни', () => {
+  test('гном защищается маной при здоровье ниже 65', () => {
     const dwarf = new Dwarf(0, 'Гном');
     dwarf.life = 62;
     jest.spyOn(dwarf, 'getLuck').mockReturnValue(0.9);
@@ -247,7 +247,7 @@ describe('Персонажи', () => {
     expect(dwarf.magic).toBe(13);
   });
 
-  test('демиург применяет маназависимое усиление только при удаче выше 0.6', () => {
+  test('демиург усиливает удар при наличии маны и удачном броске', () => {
     const demiurge = new Demiurge(0, 'Демиург');
     const roll = jest.spyOn(demiurge, 'getLuck').mockReturnValue(0.6);
     expect(demiurge.getDamage(1)).toBeCloseTo(9.6);
@@ -260,7 +260,7 @@ describe('Персонажи', () => {
     expect(demiurge.getDamage(1)).toBeCloseTo(12);
   });
 
-  test('демиург проверяет половину от собственных 120 единиц маны', () => {
+  test('демиург снижает входящий урон, пока маны больше 60', () => {
     const demiurge = new Demiurge(0, 'Демиург');
     demiurge.magic = 61;
     demiurge.takeDamage(20);
@@ -292,7 +292,7 @@ describe('Поединок', () => {
     expect(warrior.position).toBe(7);
   });
 
-  test('движение к противнику работает в обе стороны и не перескакивает цель', () => {
+  test('боец идёт в обе стороны и останавливается у цели', () => {
     const warrior = new Warrior(0, 'Воин');
     const target = new Player(-1, 'Цель');
     warrior.moveToEnemy(target);
@@ -307,7 +307,7 @@ describe('Поединок', () => {
     expect(warrior.position).toBe(2);
   });
 
-  test('пороги блока и уклонения проверяются строго', () => {
+  test('блок и уклонение срабатывают только выше порога', () => {
     const warrior = new Warrior(0, 'Воин');
     const roll = jest.spyOn(warrior, 'getLuck');
     roll.mockReturnValue(0.9);
@@ -321,7 +321,7 @@ describe('Поединок', () => {
     expect(warrior.dodged()).toBe(true);
   });
 
-  test('блок предшествует уклонению и переносит урон на оружие', () => {
+  test('боец сначала пробует блок, урон уходит в оружие', () => {
     const warrior = new Warrior(0, 'Воин');
     jest.spyOn(warrior, 'getLuck').mockReturnValue(1);
     const dodge = jest.spyOn(warrior, 'dodged');
@@ -332,7 +332,7 @@ describe('Поединок', () => {
     expect(warrior.life).toBe(120);
   });
 
-  test('уклонение сохраняет здоровье и оружие, обычное попадание снимает жизнь', () => {
+  test('при уклонении урона нет, при попадании падает здоровье', () => {
     const warrior = new Warrior(0, 'Воин');
     const roll = jest.spyOn(warrior, 'getLuck').mockReturnValue(0.895);
     warrior.takeAttack(15);
@@ -363,7 +363,7 @@ describe('Поединок', () => {
     }
   );
 
-  test('после поломки при блоке персонаж получает запасное оружие', () => {
+  test('если оружие ломается при блоке, боец берёт запасное', () => {
     const warrior = new Warrior(0, 'Воин');
     const sword = warrior.weapon;
     sword.takeDamage(499);
@@ -386,7 +386,7 @@ describe('Поединок', () => {
     expect(enemy.life).toBe(100);
   });
 
-  test('износ до вычисления урона может перевести оружие ниже 30%', () => {
+  test('износ при атаке может ослабить текущий удар', () => {
     const archer = new Archer(0, 'Лучник');
     const enemy = new Player(3, 'Соперник');
     archer.weapon.takeDamage(136);
@@ -398,7 +398,7 @@ describe('Поединок', () => {
     expect(enemy.life).toBeCloseTo(95);
   });
 
-  test('оружие, сломанное при атаке, заменяется после расчёта текущего удара', () => {
+  test('оружие, сломанное при атаке, меняется после удара', () => {
     const archer = new Archer(0, 'Лучник');
     const enemy = new Player(3, 'Соперник');
     archer.weapon.takeDamage(199);
@@ -410,7 +410,7 @@ describe('Поединок', () => {
     expect(archer.weapon).toBeInstanceOf(Knife);
   });
 
-  test('перед атакой уже сломанный лук заменяется и дальность меняется', () => {
+  test('боец меняет сломанный лук перед проверкой дальности', () => {
     const archer = new Archer(0, 'Лучник');
     const enemy = new Player(3, 'Соперник');
     archer.weapon.takeDamage(200);
@@ -422,7 +422,7 @@ describe('Поединок', () => {
     expect(archer.weapon.durability).toBe(300);
   });
 
-  test('совпадение позиций даёт одно попадание с удвоением и толчок вправо', () => {
+  test('в упор боец бьёт один раз с двойной силой и отбрасывает цель вправо', () => {
     const warrior = new Warrior(0, 'Воин');
     const enemy = new Player(0, 'Соперник');
     jest.spyOn(warrior, 'getLuck').mockReturnValue(0.5);
@@ -437,7 +437,7 @@ describe('Поединок', () => {
     expect(warrior.weapon.durability).toBe(495);
   });
 
-  test('цель с наименьшим здоровьем выбирается среди живых соперников', () => {
+  test('боец выбирает живого соперника с наименьшим здоровьем', () => {
     const player = new Player(0, 'Герой');
     player.life = 1;
     const dead = new Player(1, 'Выбывший');
@@ -489,7 +489,7 @@ describe('Поединок', () => {
 });
 
 describe('Итог битвы', () => {
-  test('победа определяется реальным ходом и массив участников остаётся прежним', () => {
+  test('бой определяет победителя и сохраняет список участников', () => {
     const warrior = new Warrior(0, 'Воин');
     const archer = new Archer(2, 'Лучник');
     archer.life = 10;
@@ -501,7 +501,7 @@ describe('Итог битвы', () => {
     expect(players).toEqual([warrior, archer]);
   });
 
-  test('бой продолжается, пока бойцы сближаются с далёких позиций', () => {
+  test('даже с далёких позиций бойцы успевают сойтись', () => {
     const first = new Warrior(0, 'Первый');
     const second = new Warrior(10000, 'Второй');
     jest.spyOn(Math, 'random').mockReturnValue(0.3);
@@ -546,7 +546,7 @@ describe('Итог битвы', () => {
     expect(play([defeated])).toBeNull();
   });
 
-  test('неизменный бой завершается без победителя по лимиту раундов', () => {
+  test('бой может закончиться без победителя по лимиту раундов', () => {
     const first = new Player(0, 'Первый');
     const second = new Player(1, 'Второй');
     const firstTurn = jest.spyOn(first, 'turn').mockImplementation(() => {});
